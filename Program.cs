@@ -101,21 +101,8 @@ public static class Simulador
         return datos;
     }
 
-    private static void ProcesarRango(byte[] datos, int desde, int hasta, Acumulador acc)
-    {
-        for (int i = desde; i < hasta; i++)
-        {
-            int k = i * Tramos;
-            acc.Agregar(TiempoEntrega(datos[k], datos[k + 1], datos[k + 2]));
-        }
-    }
-
-    public static Acumulador Secuencial(byte[] datos, int n)
-    {
-        var acc = new Acumulador();
-        ProcesarRango(datos, 0, n, acc);
-        return acc;
-    }
+    public static Acumulador Secuencial(byte[] datos, int n) =>
+        SimuladorSecuencial.Ejecutar(datos, n);
 
     public static Acumulador Paralelo(byte[] datos, int n, int tamanoBloque)
     {
@@ -131,7 +118,7 @@ public static class Simulador
             {
                 int desde = b * tamanoBloque;
                 int hasta = Math.Min(n, desde + tamanoBloque);
-                ProcesarRango(datos, desde, hasta, local);
+                SimuladorSecuencial.ProcesarRango(datos, desde, hasta, local);
                 return local;
             },
             // localFinally: combinación segura, una sola vez por tarea
